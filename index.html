@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memento: Separating the Object from the Moment in Deformable Digital Twins</title>
+<meta name="description" content="Memento learns a deformable object once and takes the moment anew in every interaction. One method leads the PhysTwin and PGRD benchmarks.">
+<meta property="og:title" content="Memento: Separating the Object from the Moment in Deformable Digital Twins">
+<meta property="og:description" content="Memento learns a deformable object once and takes the moment anew in every interaction.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://gxyes.github.io/memento/media/hero.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Memento: Separating the Object from the Moment in&nbsp;Deformable&nbsp;Digital&nbsp;Twins</h1>
+  <p class="authors"><span>Xinying Guo<sup>1,2,*</sup>,</span> <span>Yuhang Han<sup>1,*</sup>,</span> <span>Ying Sun<sup>2</sup>,</span> <span>Jianfei Yang<sup>1,†</sup></span></p>
+  <p class="affil"><sup>1</sup>MARS Lab, Nanyang Technological University<br>
+  <sup>2</sup>A*STAR Institute of Advanced Intelligence and Computing</p>
+  <p class="notes"><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding author</p>
+  <nav><a href="paper.pdf">Paper</a><a href="https://github.com/gxyes/memento">Code</a><a href="#video">Video</a><a href="#bibtex">BibTeX</a></nav>
+</header>
+
+<figure class="hero">
+  <img src="media/hero.jpg" width="2054" height="1520" alt="A plush sloth twin peeled into power cells, Voronoi cells and springs, with one arm torn off in simulation.">
+  <figcaption>One twin, peeled into what it is made of: a Power Foam that renders it, the Voronoi cells that carry its matter, and the springs that move it. The arm is torn off in simulation.</figcaption>
+</figure>
+
+<p class="lead">Memento learns the <b class="object">object</b> once and takes the <b class="moment">moment</b> anew in every interaction.</p>
+
+<section id="video">
+  <h2>Video</h2>
+  <video controls preload="none" playsinline poster="media/overview.jpg" width="1920" height="1080"><source src="media/overview.mp4" type="video/mp4"></video>
+</section>
+
+<section id="abstract">
+  <h2>Abstract</h2>
+  <p>A recording of a deformable object shows more than the object. Its first frame also holds a moment: the pull of a grasp, the weight that presses it onto a table, the creases of earlier handling. Digital twins store this moment in the object: a twin that copies its rest shape from the first frame matches the observed surface more closely than one that fits its own, yet learns a stiffness scattered over orders of magnitude. We present Memento, a twin that separates the object from the moment. Every quantity is learned for the span over which it stays fixed: a law of how appearance follows deformation shared across objects, the material for all interactions of an object, and the rest shape, contacts and initial look for one interaction, read from its first frames. A Power Foam bound to the simulated matter renders the twin. One method leads two benchmarks, cutting the best published tracking error on PhysTwin by 61% in reconstruction and 13% in prediction, and the error on PGRD by 12%, and renders stretching and cutting beyond any recording. Kept apart, the moment leaves a cleaner object, of more uniform stiffness on both benchmarks, while one rest-shape correction for all interactions stores their moments in the object and predicts every object worse. The correction of one interaction is spring-scale detail that fades over seconds. The object lasts: the twin plays with it without recordings. On a real robot, a policy trained on this play proposes actions that the twin imagines: on three new objects, it imagines closer to reality than PhysTwin and PGRD even without this correction, and with the moment re-taken reaches the most goals.</p>
+</section>
+
+<section id="moment">
+  <h2>The moment stored in the object</h2>
+  <p>Lift a plush toy by one arm. The first frame shows the toy, and with it the pull of the hand, its own weight on the table and the creases left by earlier handling. Next time all of these will differ. The toy will not.</p>
+  <video class="clip" muted loop playsinline preload="none" poster="media/first_frame.jpg" width="1280" height="568"><source src="media/first_frame.mp4" type="video/mp4"></video>
+  <p>Twins built from video copy this frame as their rest shape. What the copy gets wrong has nowhere to go but into the material, and the learned stiffness scatters. Fitting the rest shape together with the material takes the moment out: the stiffness becomes more uniform on all 22 PhysTwin scenes, and the future is tracked better, with a mean error of 12.6 instead of 14.3&nbsp;mm.</p>
+  <video class="clip" muted loop playsinline preload="none" poster="media/copied_fitted.jpg" width="1440" height="638"><source src="media/copied_fitted.mp4" type="video/mp4"></video>
+  <p class="cap">Two twins of one recording, trained from points. Color is the stiffness learned for every spring, relative to the median spring.</p>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <p>Memento learns each quantity for the span over which it stays fixed.</p>
+  <table class="spans">
+    <tr><th>Appearance law</th><td>how the look follows deformation</td><td>shared by all objects</td></tr>
+    <tr><th>Material</th><td>stiffness, damping, mass, rest scale</td><td>shared by all interactions of one object</td></tr>
+    <tr class="m"><th>Moment</th><td>rest offsets, contacts, initial look</td><td>taken anew in every interaction</td></tr>
+  </table>
+  <p>The rest length of a spring is its length in the first frame, times a scale that all interactions share, times an offset of this interaction. The offsets are refined through the differentiable simulator with the material fixed, in training as in testing. A learned optimizer reads the initial look from one RGB-D frame. The simulated nodes then move the cells of a Power Foam, whose geometry is rebuilt at every step.</p>
+  <figure class="wide"><a href="media/method.webp"><img loading="lazy" src="media/method.webp" width="2277" height="1426" alt="Overview of the method: the object learned once, the moment refined per interaction, the simulation and rendering step, and the world-model loop on the robot."></a>
+  <figcaption>Object in blue, moment in magenta. Physics above, appearance below, the robot loop on the right.</figcaption></figure>
+  <h3>What the moment looks like</h3>
+  <p>Every interaction leaves its own offsets: detail at the scale of single springs, under one percent of a rest length. They remove 40% of the error in the first 0.6&nbsp;s of a prediction and 16% after 2.4&nbsp;s. Their effect fades; what lasts is the object.</p>
+  <video class="clip" muted loop playsinline preload="none" poster="media/offsets.jpg" width="1280" height="576"><source src="media/offsets.mp4" type="video/mp4"></video>
+</section>
+
+<section id="results">
+  <h2>Predicting the unseen future</h2>
+  <p>On PhysTwin, a twin sees the first 70% of a recording and predicts the rest.</p>
+  <div class="bar">
+    <div class="switch" data-clip><button aria-pressed="true" value="predict_a">Package, sloth, zebra</button><button aria-pressed="false" value="predict_b">Rope and cloths</button></div>
+    <div class="switch" data-row><button aria-pressed="false" value="1">PhysTwin</button><button aria-pressed="true" value="2">Memento</button></div>
+  </div>
+  <div class="tiles" id="predict" data-columns="3"></div>
+  <p class="cap">Drag across a picture to wipe from the recording to the prediction. Drag the bar to move in time: gray is seen by the twin, magenta is predicted.</p>
+  <div class="scroll"><table class="num">
+    <thead><tr><th>Benchmark</th><th>Metric</th><th>Best published</th><th>Memento</th></tr></thead>
+    <tbody>
+    <tr><td rowspan="2">PhysTwin, reconstruction</td><td>Tracking error (mm)</td><td>7 <i>AIM</i></td><td><b>2.7</b></td></tr>
+    <tr><td>LPIPS</td><td>0.025 <i>AIM</i></td><td><b>0.020</b></td></tr>
+    <tr class="r"><td rowspan="3">PhysTwin, future</td><td>Tracking error (mm)</td><td>15 <i>MatPhys</i></td><td><b>13.1</b></td></tr>
+    <tr><td>PSNR (dB)</td><td>26.72 <i>MatPhys</i></td><td><b>28.01</b></td></tr>
+    <tr><td>LPIPS</td><td>0.046 <i>MatPhys</i></td><td><b>0.039</b></td></tr>
+    <tr class="r"><td rowspan="3">PGRD, dynamics and appearance</td><td>Mean distance error (cm)</td><td>2.33 <i>PGRD</i></td><td><b>2.05</b></td></tr>
+    <tr><td>EMD (cm)</td><td>1.37 <i>PGRD</i></td><td><b>1.19</b></td></tr>
+    <tr><td>LPIPS</td><td>0.053 <i>PGRD</i></td><td><b>0.043</b></td></tr>
+    </tbody></table></div>
+  <p class="cap">One method on both benchmarks. The full comparison is in Table&nbsp;1 of the paper.</p>
+</section>
+
+<section id="beyond">
+  <h2>Beyond the recordings</h2>
+  <p>The identified objects can be stretched, cut, twisted and squashed far beyond what was recorded. Gaussians shaped by the first frame overlap or tear when the object deforms. The Power Foam is bound to the matter, stays closed and cuts cleanly.</p>
+  <div class="bar">
+    <div class="switch" data-clip><button aria-pressed="true" value="control_sloth">Sloth</button><button aria-pressed="false" value="control_zebra">Zebra</button><button aria-pressed="false" value="control_green_cloth">Green cloth</button><button aria-pressed="false" value="control_gray_cloth">Gray cloth</button><button aria-pressed="false" value="control_rope">Rope</button></div>
+    <div class="switch" data-row><button aria-pressed="false" value="0">As in PhysTwin</button><button aria-pressed="true" value="1">As in PhysGaussian</button></div>
+  </div>
+  <div class="tiles" id="control" data-columns="4"></div>
+  <p class="cap">One simulation, two renderers. Drag across a picture to wipe from Gaussians to the Power Foam of Memento.</p>
+</section>
+
+<section id="robot">
+  <h2>The twin as a world model on a real robot</h2>
+  <p>The twin plays with a new object without any new recording, and a policy learns from this play. On the robot, the twin re-takes the moment from what the cameras see, imagines candidate actions, and the robot executes the one imagined closest to the goal.</p>
+  <div class="switch" id="objects"><button aria-pressed="true" value="0">Towel</button><button aria-pressed="false" value="6.6">Plush bear</button><button aria-pressed="false" value="13.6">Rope</button></div>
+  <video id="loop" class="clip" muted loop playsinline preload="none" poster="media/robot_loop.jpg" width="1280" height="684"><source src="media/robot_loop.mp4" type="video/mp4"></video>
+  <p>Over 90 goals on a new rope, towel and plush bear, Memento reaches 56, against 51 with PhysTwin and 40 with PGRD. What it imagines for the first action is 3.3&nbsp;cm from what happens, against 4.1 and 5.0&nbsp;cm.</p>
+  <video class="clip" muted loop playsinline preload="none" poster="media/robot_goals.jpg" width="1440" height="664"><source src="media/robot_goals.mp4" type="video/mp4"></video>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX <button id="copy" type="button">Copy</button></h2>
+  <pre>@article{guo2026memento,
+  title   = {Memento: Separating the Object from the Moment
+             in Deformable Digital Twins},
+  author  = {Guo, Xinying and Han, Yuhang and Sun, Ying and Yang, Jianfei},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+</section>
+
+<footer><img src="media/marslab.png" alt="MARS Lab" width="520" height="220"><p>Correspondence: Jianfei Yang, <a href="mailto:jianfei.yang@ntu.edu.sg">jianfei.yang@ntu.edu.sg</a></p></footer>
+</main>
+<script src="page.js"></script>
+</body>
+</html>
